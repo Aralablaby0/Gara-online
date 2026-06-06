@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Gara Online</title>
+<style>
+body { font-family: Arial; background:#111; color:white; text-align:center; }
+#board { min-height:120px; border:2px solid #444; margin:10px; padding:10px; }
+.tile { display:inline-block; padding:10px; margin:5px; background:#333; }
+input, button { padding:10px; margin:5px; }
+</style>
+</head>
+<body>
+
+<h2>غارە Online</h2>
+
+<input id="room" placeholder="Room code">
+<button onclick="createRoom()">Create</button>
+<button onclick="joinRoom()">Join</button>
+
+<h3 id="status"></h3>
+
+<div id="board"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+let roomId = "";
+let board = [];
+
+// CREATE
+function createRoom(){
+  roomId = document.getElementById("room").value;
+  socket.emit("createRoom", roomId);
+  document.getElementById("status").innerText = "Created: " + roomId;
+}
+
+// JOIN
+function joinRoom(){
+  roomId = document.getElementById("room").value;
+  socket.emit("joinRoom", roomId);
+  document.getElementById("status").innerText = "Joined: " + roomId;
+}
+
+// UPDATE
+socket.on("update", (data)=>{
+  board = data.board;
+  render();
+});
+
+// START
+socket.on("startGame", (data)=>{
+  board = data.board;
+  render();
+});
+
+// RENDER
+function render(){
+  document.getElementById("board").innerHTML =
+    board.map(t => `[${t[0]}|${t[1]}]`).join(" ");
+}
+</script>
+
+</body>
+</html>
